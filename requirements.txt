@@ -3,5 +3,4 @@ python-dotenv==1.0.0
 flasgger==0.9.7.1
 googlemaps==4.10.0
 requests==2.31.0
-shapely==2.0.1  # Para cálculos de distancia precisos en el backend
 firebase-admin==6.2.0

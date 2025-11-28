@@ -1,7 +1,7 @@
 import googlemaps
+from math import radians, cos, sin, asin, sqrt
 from app.config import Config
 from app.core.interfaces import IGeoService
-from geopy.distance import geodesic # Recomendado instalar geopy o usar haversine manual
 
 class PathCorrectionService(IGeoService):
     """
@@ -11,6 +11,22 @@ class PathCorrectionService(IGeoService):
     """
     def __init__(self):
         self.gmaps = googlemaps.Client(key=Config.GOOGLE_API_KEY)
+
+    def _haversine(self, lat1, lon1, lat2, lon2):
+        """
+        Calcula la distancia del círculo máximo entre dos puntos 
+        en la tierra (especificados en grados decimales)
+        """
+        # Convertir grados decimales a radianes 
+        lon1, lat1, lon2, lat2 = map(radians, [lon1, lat1, lon2, lat2])
+
+        # Fórmula de haversine 
+        dlon = lon2 - lon1 
+        dlat = lat2 - lat1 
+        a = sin(dlat/2)**2 + cos(lat1) * cos(lat2) * sin(dlon/2)**2
+        c = 2 * asin(sqrt(a)) 
+        r = 6371000 # Radio de la tierra en metros
+        return c * r
 
     def process(self, data: dict) -> dict:
         raw_points_dicts = data.get('points', [])
@@ -50,8 +66,8 @@ class PathCorrectionService(IGeoService):
             if index > 0:
                 prev_lat = snapped_points[index-1]['location']['latitude']
                 prev_lng = snapped_points[index-1]['location']['longitude']
-                # Usamos geodesic para alta precisión en metros
-                distance = geodesic((prev_lat, prev_lng), (lat, lng)).meters
+                # Usamos haversine manual para evitar dependencia de geopy
+                distance = self._haversine(prev_lat, prev_lng, lat, lng)
                 total_distance_meters += distance
 
         return {

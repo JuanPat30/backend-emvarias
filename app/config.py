@@ -12,6 +12,7 @@ class Config:
     
     # Credenciales y Variables Operativas
     GOOGLE_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY')
+    FIREBASE_CREDENTIALS_PATH = os.getenv('FIREBASE_CREDENTIALS_PATH')
     KPI_LATENCY = int(os.getenv('KPI_MAX_LATENCY_MINUTES', 8))
     
     if not GOOGLE_API_KEY:

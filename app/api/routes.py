@@ -1,10 +1,12 @@
 from flask import Blueprint, request, jsonify
 from app.core.factory import ServiceFactory
+from app.core.auth import require_auth
 
 # Definición del Blueprint
 api_bp = Blueprint('api', __name__)
 
 @api_bp.route('/enrich-location', methods=['POST'])
+@require_auth
 def enrich_location():
     """
     Servicio 1: Contextualización de Ubicación
@@ -13,6 +15,11 @@ def enrich_location():
     tags:
       - Servicio 1: Contextualización
     parameters:
+      - in: header
+        name: Authorization
+        type: string
+        required: true
+        description: Bearer Token (Firebase JWT)
       - in: body
         name: body
         required: true
@@ -26,6 +33,8 @@ def enrich_location():
     responses:
       200:
         description: Ubicación enriquecida y validada.
+      401:
+        description: No autorizado (Token faltante o inválido).
     """
     try:
         service = ServiceFactory.get_service('enrichment')
@@ -35,6 +44,7 @@ def enrich_location():
         return jsonify({"error": str(e)}), 500
 
 @api_bp.route('/clean-path', methods=['POST'])
+@require_auth
 def clean_path():
     """
     Servicio 2: Corrección de Traza (Snap to Roads)
@@ -43,6 +53,11 @@ def clean_path():
     tags:
       - Servicio 2: Corrección de Traza
     parameters:
+      - in: header
+        name: Authorization
+        type: string
+        required: true
+        description: Bearer Token (Firebase JWT)
       - in: body
         name: body
         required: true
@@ -63,6 +78,8 @@ def clean_path():
     responses:
       200:
         description: Ruta corregida y kilometraje exacto.
+      401:
+        description: No autorizado.
     """
     try:
         service = ServiceFactory.get_service('path_correction')
@@ -72,6 +89,7 @@ def clean_path():
         return jsonify({"error": str(e)}), 500
 
 @api_bp.route('/audit-route', methods=['POST'])
+@require_auth
 def audit_route():
     """
     Servicio 3: Auditoría y Cálculo Predictivo
@@ -80,6 +98,11 @@ def audit_route():
     tags:
       - Servicio 3: Auditoría
     parameters:
+      - in: header
+        name: Authorization
+        type: string
+        required: true
+        description: Bearer Token (Firebase JWT)
       - in: body
         name: body
         required: true
@@ -97,6 +120,8 @@ def audit_route():
     responses:
       200:
         description: Métricas de eficiencia y polilínea.
+      401:
+        description: No autorizado.
     """
     try:
         service = ServiceFactory.get_service('audit')
@@ -106,6 +131,7 @@ def audit_route():
         return jsonify({"error": str(e)}), 500
 
 @api_bp.route('/visualization-layers', methods=['POST'])
+@require_auth
 def visualization_layers():
     """
     Servicio 4: Visualización
@@ -113,9 +139,17 @@ def visualization_layers():
     ---
     tags:
       - Servicio 4: Visualización
+    parameters:
+      - in: header
+        name: Authorization
+        type: string
+        required: true
+        description: Bearer Token (Firebase JWT)
     responses:
       200:
         description: Objeto GeoJSON listo para pintar.
+      401:
+        description: No autorizado.
     """
     try:
         service = ServiceFactory.get_service('visualization')

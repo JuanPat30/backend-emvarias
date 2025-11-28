@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  backend:
+    container_name: emvarias-backend
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      # Monta el código local dentro del contenedor para desarrollo (Hot Reload)
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - FLASK_ENV=development
+      - PORT=5000
+    restart: unless-stopped
+    networks:
+      - geo-network
+
+networks:
+  geo-network:
+    driver: bridge

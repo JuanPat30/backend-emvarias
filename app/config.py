@@ -26,5 +26,6 @@ class ProductionConfig(Config):
 
 config_by_name = dict(
     dev=DevelopmentConfig,
+    development=DevelopmentConfig,
     prod=ProductionConfig
 )

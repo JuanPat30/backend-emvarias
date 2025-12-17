@@ -12,8 +12,12 @@ class Config:
     
     # Credenciales y Variables Operativas
     GOOGLE_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY')
-    FIREBASE_CREDENTIALS_PATH = os.getenv('FIREBASE_CREDENTIALS_PATH')
     KPI_LATENCY = int(os.getenv('KPI_MAX_LATENCY_MINUTES', 8))
+
+    # Auth
+    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'default_secret_key')
+    AUTH_USERNAME = os.getenv('AUTH_USERNAME', 'admin')
+    AUTH_PASSWORD = os.getenv('AUTH_PASSWORD', 'admin')
     
     if not GOOGLE_API_KEY:
         raise ValueError("No se encontró GOOGLE_MAPS_API_KEY en las variables de entorno.")

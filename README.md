@@ -16,23 +16,33 @@ El proyecto está construido siguiendo principios de ingeniería de software rob
 
 ## 🔐 Autenticación y Seguridad
 
-La seguridad es primordial. Todos los endpoints de la API están protegidos y requieren autenticación vía **Firebase Auth**.
+La seguridad es primordial. Todos los endpoints de la API (excepto `/login`) están protegidos y requieren autenticación vía **JWT**.
 
 ### Mecanismo de Autenticación
-El sistema espera un **JSON Web Token (JWT)** válido en cada petición.
+El sistema utiliza JSON Web Tokens (JWT) generados localmente.
 
-1.  **Header Requerido**:
-    ```http
-    Authorization: Bearer <tu_token_jwt_de_firebase>
+1.  **Obtención del Token**:
+    Realizar una petición `POST` al endpoint `/api/v1/login` con las credenciales configuradas en las variables de entorno.
+    ```json
+    {
+      "username": "admin",
+      "password": "admin_password"
+    }
     ```
-2.  **Validación**: El backend verifica la firma del token, su expiración y si ha sido revocado utilizando el SDK de `firebase-admin`.
+    Respuesta:
+    ```json
+    {
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    }
+    ```
 
-### Configuración de Firebase
-Para que el backend pueda validar los tokens, es necesario configurar las credenciales de servicio:
-1.  En la [Consola de Firebase](https://console.firebase.google.com/), ir a **Configuración del proyecto > Cuentas de servicio**.
-2.  Generar una nueva clave privada (archivo `.json`).
-3.  Guardar este archivo en el servidor (ej. `firebase-credentials.json`). **IMPORTANTE**: No subir este archivo al control de versiones.
-4.  Apuntar la variable de entorno `FIREBASE_CREDENTIALS_PATH` a la ubicación de este archivo.
+2.  **Uso del Token**:
+    Incluir el token en el header `Authorization` de cada petición subsiguiente.
+    ```http
+    Authorization: Bearer <tu_token_jwt>
+    ```
+
+3.  **Validación**: El backend verifica la firma del token (HMAC SHA256) y su expiración utilizando la clave secreta configurada.
 
 ## 🚀 Servicios y Endpoints (Granular)
 
@@ -110,7 +120,6 @@ Prepara los datos para ser consumidos y pintados por el frontend.
 ### Prerrequisitos
 - **Docker** y **Docker Compose** instalados.
 - API Key de Google Maps Platform válida.
-- Credenciales de Firebase (JSON).
 
 ### Configuración del Entorno
 1.  Clonar el repositorio.
@@ -119,7 +128,12 @@ Prepara los datos para ser consumidos y pintados por el frontend.
     FLASK_ENV=dev
     PORT=5000
     GOOGLE_MAPS_API_KEY=AIzaSy...
-    FIREBASE_CREDENTIALS_PATH=/app/firebase-credentials.json
+    
+    # Auth
+    JWT_SECRET_KEY=cambia_esta_clave_secreta
+    AUTH_USERNAME=admin
+    AUTH_PASSWORD=admin_password
+
     KPI_MAX_LATENCY_MINUTES=8
     ```
     *Nota: Asegúrate de que `FLASK_ENV` sea `dev` o `prod`.*
@@ -141,4 +155,4 @@ Una vez la aplicación esté corriendo, puedes acceder a la documentación inter
 
 👉 **`http://localhost:5000/apidocs/`**
 
-Desde allí podrás ver los esquemas de petición/respuesta y autenticarte usando el botón "Authorize" con tu token de Firebase.
+Desde allí podrás ver los esquemas de petición/respuesta y autenticarte usando el botón "Authorize". Primero genera un token en `/login` y luego úsalo en el formato `Bearer <token>`.

@@ -1,9 +1,58 @@
 from flask import Blueprint, request, jsonify
 from app.core.factory import ServiceFactory
-from app.core.auth import require_auth
+from app.core.auth import require_auth, generate_token
+from app.config import Config
 
 # Definición del Blueprint
 api_bp = Blueprint('api', __name__)
+
+@api_bp.route('/login', methods=['POST'])
+def login():
+    """
+    Autenticación y generación de Token JWT.
+    
+    Verifica las credenciales y retorna un token válido por 24 horas.
+    ---
+    tags:
+      - Autenticación
+    parameters:
+      - in: body
+        name: body
+        required: true
+        description: Credenciales de usuario.
+        schema:
+          type: object
+          required:
+            - username
+            - password
+          properties:
+            username:
+              type: string
+              example: admin
+            password:
+              type: string
+              example: admin_password
+    responses:
+      200:
+        description: Login exitoso.
+        schema:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Token JWT (Bearer).
+      401:
+        description: Credenciales inválidas.
+    """
+    data = request.json
+    if not data or not data.get('username') or not data.get('password'):
+        return jsonify({"error": "Faltan credenciales"}), 400
+
+    if data['username'] == Config.AUTH_USERNAME and data['password'] == Config.AUTH_PASSWORD:
+        token = generate_token(data['username'])
+        return jsonify({"token": token}), 200
+    
+    return jsonify({"error": "Credenciales inválidas"}), 401
 
 @api_bp.route('/enrich-location', methods=['POST'])
 @require_auth
@@ -15,7 +64,7 @@ def enrich_location():
     Identifica direcciones formales y valida si el punto corresponde a una zona industrial o residencial conocida.
     
     **Autenticación:**
-    Requiere un token JWT de Firebase válido enviado en el header `Authorization`.
+    Requiere un token JWT válido enviado en el header `Authorization`.
     Formato: `Authorization: Bearer <token_jwt>`
     ---
     tags:
@@ -25,7 +74,7 @@ def enrich_location():
         name: Authorization
         type: string
         required: true
-        description: Token JWT de Firebase (Bearer Token).
+        description: Token JWT (Bearer Token).
       - in: body
         name: body
         required: true
@@ -101,7 +150,7 @@ def clean_path():
         name: Authorization
         type: string
         required: true
-        description: Token JWT de Firebase (Bearer Token).
+        description: Token JWT (Bearer Token).
       - in: body
         name: body
         required: true
@@ -190,7 +239,7 @@ def audit_route():
         name: Authorization
         type: string
         required: true
-        description: Token JWT de Firebase (Bearer Token).
+        description: Token JWT (Bearer Token).
       - in: body
         name: body
         required: true
@@ -265,7 +314,7 @@ def visualization_layers():
         name: Authorization
         type: string
         required: true
-        description: Token JWT de Firebase (Bearer Token).
+        description: Token JWT (Bearer Token).
       - in: body
         name: body
         required: true

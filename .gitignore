@@ -11,3 +11,6 @@ venv/
 
 # OS
 .DS_Store
+
+# Misc
+postman_collection.json

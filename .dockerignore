@@ -22,3 +22,6 @@ coverage.xml
 .env
 .vscode
 postman_collection.json
+postman_environment.json
+emvarias.postman_collection.json
+emvarias.postman_environment.json

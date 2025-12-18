@@ -11,27 +11,12 @@ def login():
     """
     Autenticación y generación de Token JWT.
     
-    Verifica las credenciales y retorna un token válido por 24 horas.
+    Utiliza Basic Auth (Header Authorization) para verificar credenciales y retorna un token válido por 24 horas.
     ---
     tags:
       - Autenticación
-    parameters:
-      - in: body
-        name: body
-        required: true
-        description: Credenciales de usuario.
-        schema:
-          type: object
-          required:
-            - username
-            - password
-          properties:
-            username:
-              type: string
-              example: admin
-            password:
-              type: string
-              example: admin_password
+    security:
+      - basicAuth: []
     responses:
       200:
         description: Login exitoso.
@@ -42,14 +27,14 @@ def login():
               type: string
               description: Token JWT (Bearer).
       401:
-        description: Credenciales inválidas.
+        description: Credenciales inválidas o faltantes.
     """
-    data = request.json
-    if not data or not data.get('username') or not data.get('password'):
-        return jsonify({"error": "Faltan credenciales"}), 400
+    auth = request.authorization
+    if not auth or not auth.username or not auth.password:
+        return jsonify({"error": "Credenciales requeridas (Basic Auth)"}), 401, {'WWW-Authenticate': 'Basic realm="Login required"'}
 
-    if data['username'] == Config.AUTH_USERNAME and data['password'] == Config.AUTH_PASSWORD:
-        token = generate_token(data['username'])
+    if auth.username == Config.AUTH_USERNAME and auth.password == Config.AUTH_PASSWORD:
+        token = generate_token(auth.username)
         return jsonify({"token": token}), 200
     
     return jsonify({"error": "Credenciales inválidas"}), 401

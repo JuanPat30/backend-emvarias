@@ -147,10 +147,10 @@ El proyecto está totalmente dockerizado y optimizado para producción.
     ```
     El contenedor utiliza **Gunicorn** como servidor de producción, configurado para alta concurrencia.
     *   Puerto Interno: `8080` (Estándar Cloud Run).
-    *   Puerto Mapeado: `5000` (Para acceso local).
+    *   Puerto Mapeado: `8080` (Para acceso local y paridad con prod).
 
 2.  **Verificar estado**:
-    La API estará disponible en `http://localhost:5000`.
+    La API estará disponible en `http://localhost:8080`.
 
 ### Despliegue en Google Cloud Run
 Este proyecto es "Cloud Run Ready". El `Dockerfile` incluye optimizaciones como usuario no-root, variables de entorno preconfiguradas y gestión de workers vía `gunicorn_conf.py`.
@@ -172,6 +172,6 @@ gcloud run deploy emvarias-backend \
 ### Documentación Interactiva (Swagger)
 Una vez la aplicación esté corriendo, puedes acceder a la documentación interactiva y probar los endpoints directamente desde el navegador en:
 
-👉 **`http://localhost:5000/apidocs/`**
+👉 **`http://localhost:8080/apidocs/`**
 
 Desde allí podrás ver los esquemas de petición/respuesta y autenticarte usando el botón "Authorize". Primero genera un token en `/login` y luego úsalo en el formato `Bearer <token>`.

@@ -1,5 +1,5 @@
 # Etapa 1: Base (Dependencias comunes)
-FROM python:3.11-slim as base
+FROM python:3.11-slim AS base
 WORKDIR /app
 
 # Variables de entorno
@@ -11,17 +11,17 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Etapa 2: Testing (Ejecución de pruebas unitarias)
-FROM base as test
+FROM base AS test
 COPY . .
-# Dummy variables para que Config no falle al importar durante tests
+
+# Ejecutar pytest pasando variables dummy en línea para evitar SecretsUsedInArgOrEnv
 # La key debe empezar con AIza para pasar validación de librería googlemaps
-ENV GOOGLE_MAPS_API_KEY=AIzaDummyKeyForTests
-ENV JWT_SECRET_KEY=dummy_secret_for_tests
-# Ejecutar pytest. Si hay error, el build falla aquí.
-RUN pytest
+RUN GOOGLE_MAPS_API_KEY=AIzaDummyKeyForTests \
+    JWT_SECRET_KEY=dummy_secret_for_tests \
+    pytest
 
 # Etapa 3: Release (Imagen final para producción)
-FROM base as release
+FROM base AS release
 COPY . .
 
 # Crear usuario no root (seguridad)

@@ -22,14 +22,11 @@ La seguridad es primordial. Todos los endpoints de la API (excepto `/login`) est
 El sistema utiliza JSON Web Tokens (JWT) generados localmente.
 
 1.  **Obtención del Token**:
-    Realizar una petición `POST` al endpoint `/api/v1/login` con las credenciales configuradas en las variables de entorno.
-    ```json
-    {
-      "username": "admin",
-      "password": "admin_password"
-    }
-    ```
-    Respuesta:
+    Realizar una petición `POST` al endpoint `/api/v1/login` utilizando **Basic Auth**.
+    *   **Header**: `Authorization: Basic <base64(user:pass)>`
+    *   **Body**: Vacío.
+
+    Respuesta exitosa:
     ```json
     {
       "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -43,6 +40,25 @@ El sistema utiliza JSON Web Tokens (JWT) generados localmente.
     ```
 
 3.  **Validación**: El backend verifica la firma del token (HMAC SHA256) y su expiración utilizando la clave secreta configurada.
+
+## ✅ Calidad de Código y Tests
+
+El proyecto incluye una suite completa de **tests unitarios** que garantizan la estabilidad de los servicios core.
+
+### Pipeline de Pruebas Automáticas (Docker)
+El `Dockerfile` implementa un patrón **Multi-Stage Build** que ejecuta los tests automáticamente antes de generar la imagen final.
+*   Si los tests fallan, la imagen no se construye y el despliegue se detiene.
+*   Esto asegura que **nunca se despliegue código roto**.
+
+### Ejecución Manual de Tests
+Para ejecutar los tests localmente dentro del contenedor:
+```bash
+# Opción 1: Durante el build (recomendado)
+docker-compose up --build
+
+# Opción 2: En un contenedor activo
+docker-compose exec backend pytest
+```
 
 ## 🚀 Servicios y Endpoints (Granular)
 

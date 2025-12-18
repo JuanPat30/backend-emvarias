@@ -5,7 +5,7 @@ services:
     container_name: emvarias-backend
     build: .
     ports:
-      - "5000:5000"
+      - "5000:8080"
     volumes:
       # Monta el código local dentro del contenedor para desarrollo (Hot Reload)
       - .:/app
@@ -13,7 +13,7 @@ services:
       - .env
     environment:
       - FLASK_ENV=dev
-      - PORT=5000
+      - PORT=8080
     restart: unless-stopped
     networks:
       - geo-network

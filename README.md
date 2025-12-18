@@ -139,16 +139,35 @@ Prepara los datos para ser consumidos y pintados por el frontend.
     *Nota: Asegúrate de que `FLASK_ENV` sea `dev` o `prod`.*
 
 ### Ejecución con Docker (Recomendado)
-El proyecto está totalmente dockerizado para facilitar el despliegue.
+El proyecto está totalmente dockerizado y optimizado para producción.
 
 1.  **Construir y levantar el contenedor**:
     ```bash
     docker-compose up --build
     ```
-    Esto instalará las dependencias mínimas necesarias (Flask, GoogleMaps, Requests) y expondrá el servicio en el puerto `5000`.
+    El contenedor utiliza **Gunicorn** como servidor de producción, configurado para alta concurrencia.
+    *   Puerto Interno: `8080` (Estándar Cloud Run).
+    *   Puerto Mapeado: `5000` (Para acceso local).
 
 2.  **Verificar estado**:
     La API estará disponible en `http://localhost:5000`.
+
+### Despliegue en Google Cloud Run
+Este proyecto es "Cloud Run Ready". El `Dockerfile` incluye optimizaciones como usuario no-root, variables de entorno preconfiguradas y gestión de workers vía `gunicorn_conf.py`.
+
+Para desplegar:
+```bash
+# 1. Build y Push de la imagen (usando Cloud Build o Docker local)
+gcloud builds submit --tag gcr.io/TU_PROYECTO/emvarias-backend
+
+# 2. Desplegar en Cloud Run
+gcloud run deploy emvarias-backend \
+  --image gcr.io/TU_PROYECTO/emvarias-backend \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars GOOGLE_MAPS_API_KEY=tu_api_key,JWT_SECRET_KEY=tu_secreto,AUTH_USERNAME=admin,AUTH_PASSWORD=tu_password
+```
 
 ### Documentación Interactiva (Swagger)
 Una vez la aplicación esté corriendo, puedes acceder a la documentación interactiva y probar los endpoints directamente desde el navegador en:

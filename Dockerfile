@@ -1,39 +1,25 @@
-# Usar una imagen base oficial de Python ligera
-FROM python:3.10-slim
+FROM python:3.11-slim
 
-# Establecer variables de entorno para optimizar Python en Docker
-# Evita la creación de archivos .pyc
-ENV PYTHONDONTWRITEBYTECODE=1
-# Asegura que los logs de Python se envíen directamente al terminal (stdout/stderr)
-ENV PYTHONUNBUFFERED=1
-
-# Establecer el directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Instalar dependencias del sistema necesarias
-# (gcc y libpq-dev pueden ser necesarios para ciertas librerías geoespaciales como Shapely si no hay wheel binario)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    libc-dev \
-    && rm -rf /var/lib/apt/lists/*
+# Optimización: Variables de entorno para Python
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+# Asegura que Google Cloud SDK pueda encontrar credenciales si se montan
+# NOTA: GOOGLE_APPLICATION_CREDENTIALS debe ser provisto en tiempo de ejecución (runtime)
 
-# Copiar el archivo de requerimientos primero para aprovechar la caché de Docker
+# Optimización de caché de capas
 COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Instalar las dependencias de Python
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-# Copiar el resto del código de la aplicación
 COPY . .
 
-# Crear un usuario no-root por seguridad y cambiar a él
-RUN useradd -m appuser
-USER appuser
+# Crear usuario no root (seguridad)
+RUN useradd -m myuser
+USER myuser
 
-# Exponer el puerto definido en la aplicación (5000 por defecto)
-EXPOSE 5000
+EXPOSE 8080
 
-# Comando para ejecutar la aplicación
-# Nota: En producción real, se recomendaría usar Gunicorn en lugar de run.py directo
-CMD ["python", "run.py"]
+# Comando optimizado para Cloud Run usando archivo de configuración
+# Se usa gunicorn_conf.py para gestionar timeouts y workers de forma centralizada
+CMD ["gunicorn", "-c", "gunicorn_conf.py", "run:app"]

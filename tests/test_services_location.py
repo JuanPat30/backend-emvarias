@@ -54,17 +54,13 @@ def test_location_enrichment_no_results(mock_google_client):
     assert result['status'] == 'error'
     assert "No se encontró dirección" in result['message']
 
-def test_location_enrichment_invalid_input():
+def test_location_enrichment_invalid_input(mock_google_client):
     """
     Validar validación de input.
     """
     service = LocationEnrichmentService()
-    # Mock para evitar error de __init__ si intenta conectar real (aunque el mock anterior lo cubre, aquí instanciamos sin fixture si se quisiera, pero requeriría patch global.
-    # Dado que el servicio instancia en __init__, necesitamos el patch incluso aquí.
-    # Pero para este test específico de validación que ocurre ANTES de llamar a la API (en teoría), 
-    # la implementación actual instancia el cliente en __init__.
-    # Así que necesitamos el mock de todas formas o fallará al intentar conectar sin API Key real.
-    pass 
+    with pytest.raises(ValueError):
+        service.process({})
 
 def test_missing_coordinates(mock_google_client):
     service = LocationEnrichmentService()

@@ -16,7 +16,7 @@ class LocationEnrichmentService(IGeoService):
         lat = data.get('latitude')
         lng = data.get('longitude')
         
-        if not lat or not lng:
+        if lat is None or lng is None:
             raise ValueError("Latitud y Longitud son requeridas")
 
         # Llamada real a la API (Geocoding)
